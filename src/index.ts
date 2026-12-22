@@ -27,6 +27,7 @@ export {
   BroadcastError,
   ContractResponseError,
   FeeCapExceededError,
+  GUARD_ERROR_DOCS_BASE_URL,
   GuardError,
   GuardUndeterminedError,
   InvalidFeeCeilingError,
@@ -39,6 +40,8 @@ export {
   SigningError,
   RateLimitedError,
   SimulationError,
+  guardErrorDocsAnchor,
+  guardErrorDocsUrl,
 } from "./errors.ts";
 
 export { isFailClosed, isRetryable } from "./error-predicates.ts";
