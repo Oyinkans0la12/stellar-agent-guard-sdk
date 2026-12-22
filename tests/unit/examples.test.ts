@@ -10,10 +10,43 @@ import { runElizaOSExample } from "../../examples/elizaos.ts";
 import { runMcpExample } from "../../examples/mcp.ts";
 import { runVercelAiExample } from "../../examples/vercelai.ts";
 import { GuardBlockedError } from "../../src/reasons.ts";
+import { validateGuardPolicy } from "../../src/policy.ts";
+import {
+  HARNESS_GUARD,
+  TEST_POLICY,
+  createCaptureLogger,
+  createFakeTransport,
+} from "./example-harness.ts";
+
+/** Fail the test if the example tries to make a real network call. */
+async function withoutNetwork<T>(run: () => Promise<T>): Promise<T> {
+  const originalFetch = globalThis.fetch;
+  globalThis.fetch = (async () => {
+    throw new Error("example test made a network call");
+  }) as typeof fetch;
+  try {
+    return await run();
+  } finally {
+    globalThis.fetch = originalFetch;
+  }
+}
 
 describe("runnable framework adapter examples", () => {
+  it("exposes a valid test policy and a capture logger from the shared harness", () => {
+    assert.deepEqual(validateGuardPolicy(TEST_POLICY, HARNESS_GUARD), []);
+    const logger = createCaptureLogger();
+    logger.error("blocked hook failed", new Error("boom"));
+    assert.equal(logger.entries.length, 1);
+    assert.equal(logger.entries[0]!.level, "error");
+    assert.equal(logger.entries[0]!.message, "blocked hook failed");
+    logger.clear();
+    assert.equal(logger.entries.length, 0);
+  });
+
   it("executes LangChain middleware example with allowed and blocked runs", async () => {
-    const res = await runLangChainExample();
+    const transport = createFakeTransport();
+    const res = await withoutNetwork(() => runLangChainExample(transport.server));
+    assert.ok(transport.calls.length > 0, "the example must use the fake transport");
 
     // Run 1: Allowed
     assert.equal(res.allowedToolRan, true, "allowed tool body should execute");
@@ -41,7 +74,9 @@ describe("runnable framework adapter examples", () => {
   });
 
   it("executes ElizaOS validator example with allowed and blocked runs", async () => {
-    const res = await runElizaOSExample();
+    const transport = createFakeTransport({ blockedRecipientReason: "per_tx_cap_exceeded" });
+    const res = await withoutNetwork(() => runElizaOSExample(transport.server));
+    assert.ok(transport.calls.length > 0, "the example must use the fake transport");
 
     // Base validate was consulted for both runs
     assert.equal(res.baseValidateRan, 2);
@@ -70,7 +105,9 @@ describe("runnable framework adapter examples", () => {
   });
 
   it("executes the MCP adapter example at both boundaries", async () => {
-    const res = await runMcpExample();
+    const transport = createFakeTransport();
+    const res = await withoutNetwork(() => runMcpExample(transport.server));
+    assert.ok(transport.calls.length > 0, "the example must use the fake transport");
 
     // Run 1: Allowed — the registered handler runs.
     assert.equal(res.allowedHandlerRan, true);
@@ -92,7 +129,9 @@ describe("runnable framework adapter examples", () => {
   });
 
   it("executes Vercel AI SDK adapter example with allowed and blocked runs", async () => {
-    const res = await runVercelAiExample();
+    const transport = createFakeTransport();
+    const res = await withoutNetwork(() => runVercelAiExample(transport.server));
+    assert.ok(transport.calls.length > 0, "the example must use the fake transport");
 
     // Run 1: Allowed — wrapped tool execute runs.
     assert.equal(res.allowedToolRan, true, "allowed tool body should execute");
