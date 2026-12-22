@@ -8,6 +8,10 @@ Audit lens: every row below names the asset, the threat, how the SDK mitigates
 it (citing the implementing code and a test), the residual risk, and the
 on-chain backstop that the SDK cannot bypass.
 
+The per-adapter fail-closed behaviour for allowed, blocked, undetermined, mapping
+error and timeout verdicts — including whether the tool body runs and what the
+model sees — is tabulated in the [framework adapters fail-closed table](./api/framework-adapters.md#fail-closed-behaviour-by-verdict).
+
 Where each of those inputs actually enters or leaves the SDK — signer callbacks,
 auth digests, RPC data, telemetry, logs, and adapters — is mapped separately in
 the [attack-surface inventory](./attack-surface.md). That document is an
