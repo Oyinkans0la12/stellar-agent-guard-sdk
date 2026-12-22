@@ -22,11 +22,14 @@ structured logger needs no custom replacer:
 
 ```ts no-check: fragment expects error from the surrounding example
 JSON.stringify(error);
-// {"name":"PolicyValidationError","message":"…","path":"p.json","failures":[…]}
+// {"name":"PolicyValidationError","message":"…","docsUrl":"https://github.com/Stellar-Agent-Guard/stellar-agent-guard-sdk/blob/main/docs/errors.md#policyvalidationerror","path":"p.json","failures":[…]}
 ```
 
-The result carries `name`, `message`, every class-specific field and a
-summarized `cause` (`{ name, message, code? }` for an `Error`, `{ type }` for a
+The result carries `name`, `message`, `docsUrl`, every class-specific field and a
+summarized `cause`. `docsUrl` deep-links to that error class's section in this
+file: the anchor is the lowercase class name, and the absolute URL is built from
+the exported `GUARD_ERROR_DOCS_BASE_URL` constant so moving the docs changes one
+place. A unit test fails if an exported error class has no reachable anchor here. (`{ name, message, code? }` for an `Error`, `{ type }` for a
 non-error object — never a full request object or stack). Bigints become decimal
 strings so `JSON.stringify` cannot throw. Diagnostic events, XDR envelopes,
 signatures and raw payloads are omitted at every depth, including nested fields
