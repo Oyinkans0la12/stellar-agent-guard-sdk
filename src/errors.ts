@@ -15,10 +15,33 @@ function causeOptions(cause: unknown): ErrorOptions | undefined {
   return cause === undefined ? undefined : { cause };
 }
 
+/**
+ * Published location of the error catalog. Every serialized error builds its
+ * absolute documentation link from this one constant, so moving the docs
+ * changes only this line.
+ */
+export const GUARD_ERROR_DOCS_BASE_URL =
+  "https://github.com/Stellar-Agent-Guard/stellar-agent-guard-sdk/blob/main/docs/errors.md";
+
+/** GitHub-style heading anchor for an error class in `docs/errors.md`. */
+export function guardErrorDocsAnchor(errorName: string): string {
+  return errorName
+    .trim()
+    .toLowerCase()
+    .replace(/[^a-z0-9\s-]/g, "")
+    .replace(/\s/g, "-");
+}
+
+/** Absolute documentation URL for an error class's catalog section. */
+export function guardErrorDocsUrl(errorName: string): string {
+  return `${GUARD_ERROR_DOCS_BASE_URL}#${guardErrorDocsAnchor(errorName)}`;
+}
+
 /** The JSON-serializable shape `toJSON()` returns for a guard error. */
 export interface GuardErrorJSON {
   name: string;
   message: string;
+  docsUrl: string;
   [field: string]: unknown;
 }
 
@@ -125,7 +148,11 @@ function summarizeCause(cause: unknown, depth: number): unknown {
  * logged.
  */
 export function guardErrorToJSON(error: Error): GuardErrorJSON {
-  const json: GuardErrorJSON = { name: error.name, message: error.message };
+  const json: GuardErrorJSON = {
+    name: error.name,
+    message: error.message,
+    docsUrl: guardErrorDocsUrl(error.name),
+  };
   for (const [key, value] of Object.entries(error)) {
     if (key === "name" || key === "message" || key === "cause") continue;
     if (UNSERIALIZABLE_ERROR_KEYS.has(key)) continue;
