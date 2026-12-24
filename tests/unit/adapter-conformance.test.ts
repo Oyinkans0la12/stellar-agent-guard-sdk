@@ -933,7 +933,9 @@ describe("fail-closed verdict table (issue #663)", () => {
   function parseFailClosedTables(markdown: string): Map<string, Map<string, boolean>> {
     const start = markdown.indexOf("\n## Fail-closed behaviour by verdict\n");
     assert.notEqual(start, -1, "framework-adapters.md must have a fail-closed table section");
-    const section = markdown.slice(start + 1);
+    const afterHeading = markdown.slice(start + 1);
+    const nextSection = afterHeading.indexOf("\n## ");
+    const section = nextSection === -1 ? afterHeading : afterHeading.slice(0, nextSection);
     const tables = new Map<string, Map<string, boolean>>();
     for (const chunk of section.split(/\n### /).slice(1)) {
       const lines = chunk.split(/\r?\n/);
