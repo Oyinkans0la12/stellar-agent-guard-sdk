@@ -16,7 +16,27 @@ import { runElizaOSExample, runElizaOSProviderExample } from "../../examples/eli
 import { runMcpExample } from "../../examples/mcp.ts";
 import { runVercelAiExample } from "../../examples/vercelai.ts";
 import { GuardBlockedError } from "../../src/reasons.ts";
+import { validateGuardPolicy } from "../../src/policy.ts";
+import {
+  HARNESS_GUARD,
+  TEST_POLICY,
+  createCaptureLogger,
+  createFakeTransport,
+} from "./example-harness.ts";
 import { spawnFile } from "./spawn-file.ts";
+
+/** Fail the test if the example tries to make a real network call. */
+async function withoutNetwork<T>(run: () => Promise<T>): Promise<T> {
+  const originalFetch = globalThis.fetch;
+  globalThis.fetch = (async () => {
+    throw new Error("example test made a network call");
+  }) as typeof fetch;
+  try {
+    return await run();
+  } finally {
+    globalThis.fetch = originalFetch;
+  }
+}
 
 describe("runnable framework adapter examples", () => {
   it("exposes a valid test policy and a capture logger from the shared harness", () => {

@@ -204,6 +204,7 @@ export function guardErrorDocsUrl(errorName: string): string {
 export interface GuardErrorJSON {
   name: string;
   message: string;
+  docsUrl: string;
   /**
    * Whether the error class is retryable, computed from `isRetryable()` at
    * serialization time. Describes the error class only; it does not prove the
@@ -395,6 +396,7 @@ export function guardErrorToJSON(error: Error): GuardErrorJSON {
   const json: GuardErrorJSON = {
     name: error.name,
     message: redactUrlCredentials(error.message),
+    docsUrl: guardErrorDocsUrl(error.name),
     retryable: errorRetryableFlag(error),
   };
   for (const [key, value] of Object.entries(error)) {

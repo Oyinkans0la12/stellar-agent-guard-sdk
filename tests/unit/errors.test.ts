@@ -18,6 +18,7 @@ import {
   ConcurrentTelemetryStreamError,
   ContractResponseError,
   FeeCapExceededError,
+  GUARD_ERROR_DOCS_BASE_URL,
   GUARD_ERROR_CODES,
   GuardBlockedError,
   GuardError,
@@ -45,6 +46,8 @@ import {
   SimulationError,
   decodeCheckResult,
   decodePolicy,
+  guardErrorDocsAnchor,
+  guardErrorDocsUrl,
   toUserMessage,
   type GuardReason,
 } from "../../src/index.ts";

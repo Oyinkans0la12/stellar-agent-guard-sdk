@@ -42,6 +42,7 @@ export {
   SigningError,
   RateLimitedError,
   SimulationError,
+  GUARD_ERROR_DOCS_BASE_URL,
   guardErrorDocsAnchor,
   guardErrorDocsUrl,
 } from "./errors.ts";
